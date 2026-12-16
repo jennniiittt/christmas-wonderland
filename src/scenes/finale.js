@@ -16,7 +16,6 @@ export function createFinale(app) {
     again: document.getElementById('anotherWish'),
     back: document.getElementById('finaleReturn'),
   };
-  const words = splitText(el.title, 'words');
   let active = false;
   let busy = false;
   let returnView = null;
@@ -52,6 +51,7 @@ export function createFinale(app) {
 
     el.root.hidden = false;
     gsap.set(el.root, { opacity: 1 });
+    const words = splitText(el.title, 'words');
     const tl = gsap.timeline();
     tl.fromTo(words, { opacity: 0, y: 30, filter: 'blur(12px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.8, stagger: 0.18, ease: 'power3.out' })
       .fromTo(el.sub, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1.4 }, '-=0.8')

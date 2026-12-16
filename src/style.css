@@ -1367,3 +1367,45 @@ canvas:focus-visible {
     transition-duration: 0.2s !important;
   }
 }
+
+/* Bilingual interface and anonymous wish mailbox */
+html[lang='ko'] {
+  --serif: 'Noto Serif KR', 'Malgun Gothic', serif;
+  --sans: 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  word-break: keep-all;
+}
+html[lang='ko'] .intro__title, html[lang='ko'] .finale__title,
+html[lang='ko'] .wish__title, html[lang='ko'] .greeting__title {
+  font-style: normal; line-height: 1.35; letter-spacing: -0.045em;
+}
+html[lang='ko'] .eyebrow, html[lang='ko'] .btn-enter,
+html[lang='ko'] .dock button, html[lang='ko'] .card__kicker { letter-spacing: 0; }
+.language-toggle {
+  position: fixed; z-index: 101; top: calc(18px + var(--safe-t)); right: 72px;
+  display: flex; gap: 3px; padding: 4px; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--glass-strong); backdrop-filter: blur(12px);
+}
+.language-toggle button { border: 0; border-radius: 999px; padding: 7px 10px; background: transparent;
+  color: var(--warm-dim); font: 500 12px/1.2 var(--sans); cursor: pointer; }
+.language-toggle button[aria-pressed='true'] { background: var(--gold); color: var(--navy); }
+.hud { right: 210px; }
+.wish { overflow-y: auto; padding-block: max(64px, calc(44px + var(--safe-t))) 24px; }
+.wish__star { flex-shrink: 0; width: 82px; height: 82px; margin-bottom: 16px; }
+.wish__sub { margin-bottom: 16px; max-width: 45ch; }
+.wish__form { flex-direction: column; gap: 8px; border-radius: 22px; padding: 18px; text-align: left; flex-shrink: 0; }
+.wish__form label { font: 400 12px/1.4 var(--sans); color: var(--warm-dim); }
+.wish__form input { width: 100%; flex: none; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: 400 16px/1.4 var(--sans); text-align: left; }
+.wish__form input:focus { border-color: var(--gold); }
+.wish__privacy, .wish__status { font: 400 12px/1.55 var(--sans); color: var(--warm-dim); margin: 0; }
+.wish__status { color: var(--gold-hi); overflow-wrap: anywhere; }
+.wish__status:empty { display: none; }
+.wish__form button:disabled, #wishCancel:disabled { opacity: .55; cursor: wait; }
+@media (max-width: 720px) {
+  .language-toggle { right: 64px; }
+  .hud { right: 14px; }
+  .brand { max-width: calc(100vw - 180px); white-space: normal; }
+  .wish__form { padding: 14px; }
+  .wish__title { font-size: 32px; }
+}
+@media (max-height: 680px) { .wish { justify-content: flex-start; } .wish__star { width: 58px; height: 58px; margin-bottom: 10px; } }
+.fallback-note { top: calc(66px + var(--safe-t)); }
