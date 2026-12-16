@@ -1,3 +1,4 @@
+import { bindText } from '../i18n/index.js';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { createSnowGlobe } from './snowGlobe.js';
@@ -136,7 +137,7 @@ export function createGlobeExperience(app) {
     busy = true;
     mode = 'entering';
     audio.play('magic');
-    el.hint.textContent = '';
+    bindText(el.hint, '');
     rig.setLimits('locked');
     const fade = { v: 0 };
     gsap.to(fade, { v: 1, duration: 1.4, delay: 0.9, ease: 'power2.inOut', onUpdate: () => globe.setInside(fade.v) });
@@ -145,7 +146,7 @@ export function createGlobeExperience(app) {
     rig.controls.enabled = true;
     mode = 'inside';
     el.leave.hidden = false;
-    el.hint.textContent = 'Welcome to Winterbrook — drag to look around';
+    bindText(el.hint, 'Welcome to Winterbrook — drag to look around');
     busy = false;
   }
 
@@ -161,7 +162,7 @@ export function createGlobeExperience(app) {
     rig.setLimits('globe');
     rig.controls.enabled = true;
     mode = 'outside';
-    el.hint.textContent = world.coarsePointer ? 'Tap the globe to step inside the village' : 'Click the globe to step inside the village';
+    bindText(el.hint, world.coarsePointer ? 'Tap the globe to step inside the village' : 'Click the globe to step inside the village');
     busy = false;
   }
 
@@ -189,7 +190,7 @@ export function createGlobeExperience(app) {
     camera.lookAt(OUTSIDE.target);
     el.root.hidden = false;
     el.leave.hidden = true;
-    el.hint.textContent = world.coarsePointer ? 'Tap the globe to step inside the village' : 'Click the globe to step inside the village';
+    bindText(el.hint, world.coarsePointer ? 'Tap the globe to step inside the village' : 'Click the globe to step inside the village');
     gsap.fromTo(el.root, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1, delay: 0.6 });
     // let the first frame of the new scene render before revealing it
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));

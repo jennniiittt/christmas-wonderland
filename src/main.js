@@ -1,4 +1,5 @@
 import './style.css';
+import { initLanguage } from './i18n/index.js';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { world } from './core/world.js';
@@ -20,6 +21,8 @@ import { createPresents } from './interactions/presents.js';
 import { createOrnamentInteractions } from './interactions/ornaments.js';
 import { createWishes } from './interactions/wishes.js';
 import { AudioManager } from './audio/audioManager.js';
+
+initLanguage();
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
 // Keep cinematic timing in real time even on slow GPUs; only smooth over real hitches (> 1 s).

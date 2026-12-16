@@ -1,3 +1,4 @@
+import { bindText, bindAttr, bindCard } from '../i18n/index.js';
 import gsap from 'gsap';
 import { splitText } from '../utils/helpers.js';
 
@@ -37,7 +38,7 @@ export function createUI({ signal }) {
     const pct = Math.round(p * 100);
     el.loaderBar.style.strokeDashoffset = String(CIRC * (1 - p));
     el.loaderPct.textContent = `${pct}%`;
-    if (label) el.loaderLabel.textContent = label;
+    if (label) bindText(el.loaderLabel, label);
   }
   function hideLoader() {
     el.loader.classList.add('is-done');
@@ -45,8 +46,9 @@ export function createUI({ signal }) {
   }
 
   /* ---------- intro ---------- */
-  const titleChars = splitText(el.introTitle);
+  let titleChars;
   function showIntro() {
+    titleChars = splitText(el.introTitle);
     el.intro.hidden = false;
     el.sound.hidden = false;
     const tl = gsap.timeline({ delay: 0.3 });
@@ -64,6 +66,7 @@ export function createUI({ signal }) {
     return tl;
   }
   function hideIntro() {
+    titleChars = splitText(el.introTitle);
     return new Promise((resolve) => {
       gsap
         .timeline({ onComplete: resolve })
@@ -130,7 +133,7 @@ export function createUI({ signal }) {
   let tipText = '';
   function showTooltip(text, x, y) {
     if (text !== tipText) {
-      el.tooltip.textContent = text;
+      bindText(el.tooltip, text);
       tipText = text;
     }
     el.tooltip.hidden = false;
@@ -146,7 +149,7 @@ export function createUI({ signal }) {
   let hintTimer = null;
   function hint(text, ms = 5200) {
     clearTimeout(hintTimer);
-    el.hint.textContent = text;
+    bindText(el.hint, text);
     el.hint.classList.add('is-visible');
     if (ms) hintTimer = setTimeout(() => el.hint.classList.remove('is-visible'), ms);
   }
@@ -159,7 +162,7 @@ export function createUI({ signal }) {
   let toastTimer = null;
   function toast(text, ms = 4200) {
     clearTimeout(toastTimer);
-    el.toast.textContent = text;
+    bindText(el.toast, text);
     el.toast.classList.add('is-visible');
     toastTimer = setTimeout(() => el.toast.classList.remove('is-visible'), ms);
   }
@@ -170,6 +173,7 @@ export function createUI({ signal }) {
   function openCard(html, { onOpen } = {}) {
     if (cardOpen) closeCardNow();
     el.cardBody.innerHTML = html;
+    bindCard(el.cardBody);
     el.card.hidden = false;
     cardOpen = true;
     gsap.killTweensOf(el.card);
@@ -227,7 +231,7 @@ export function createUI({ signal }) {
   /* ---------- sound button ---------- */
   function setSoundState(on) {
     el.sound.setAttribute('aria-pressed', on ? 'true' : 'false');
-    el.sound.setAttribute('aria-label', on ? 'Mute sound' : 'Unmute sound');
+    bindAttr(el.sound, 'aria-label', on ? 'Mute sound' : 'Unmute sound');
   }
 
   return {

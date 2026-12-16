@@ -1,3 +1,5 @@
+import { bindText } from '../i18n/index.js';
+import { connectWishForm } from '../interactions/wishForm.js';
 import gsap from 'gsap';
 import { GIFTS } from '../config/gifts.js';
 import { createUI } from '../ui/ui.js';
@@ -128,7 +130,7 @@ export function startFallback({ reason = '' } = {}) {
   ui.el.sound.hidden = true; // no audio engine in the lightweight version
   const note = document.createElement('p');
   note.className = 'fallback-note';
-  note.textContent = reason;
+  bindText(note, reason);
   document.body.appendChild(note);
 
   ui.el.enter.addEventListener(
@@ -144,18 +146,34 @@ export function startFallback({ reason = '' } = {}) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'btn-ghost';
-        b.textContent = g.special ? `${g.name} (locked)` : g.name;
+        if (g.special) b.dataset.specialGift = 'true';
+        bindText(b, g.special ? `${g.name} (locked)` : g.name);
         b.addEventListener('click', () => {
           if (g.special && opened.size < regular.length) {
             ui.toast(`${opened.size} / ${regular.length} magical gifts discovered`);
             return;
           }
           if (!g.special) opened.add(g.id);
-          if (opened.size === regular.length) row.lastChild.textContent = GIFTS.find((x) => x.special).name;
-          ui.openCard(`<p class="card__kicker">${esc(g.kicker)}</p><h3 class="card__title" id="cardTitle">${esc(g.title)}</h3><p class="card__text">${esc(g.text).replace(/\n/g, '<br/>')}</p>${g.signature ? `<p class="card__sig">${esc(g.signature)}</p>` : ''}`);
+          if (opened.size === regular.length) bindText(row.querySelector('[data-special-gift]'), GIFTS.find((x) => x.special).name);
+          ui.openCard(`<p class="card__kicker">${esc(g.kicker)}</p><h3 class="card__title" id="cardTitle">${esc(g.title)}</h3>${g.text.split(/\n\n+/).map(para => `<p class="card__text">${esc(para)}</p>`).join('')}${g.signature ? `<p class="card__sig">${esc(g.signature)}</p>` : ''}`);
         });
         row.appendChild(b);
       }
+      const panel = document.getElementById('wishPanel');
+      const closeWish = () => { panel.hidden = true; };
+      const form = connectWishForm({ signal: ac.signal, onCancel: closeWish,
+        async onSaved() {
+          closeWish();
+          stars.push({ x: 0.3 + Math.random() * 0.4, y: Math.random() * 0.25, r: 3, p: Math.random() * 6 });
+          ui.toast('Your wish now shines in the Christmas sky');
+        }, onAnimationError: closeWish });
+      const wishButton = document.createElement('button');
+      wishButton.type = 'button';
+      wishButton.className = 'btn-gold';
+      bindText(wishButton, 'Make a Wish');
+      wishButton.addEventListener('click', () => { form.reset(); panel.hidden = false; document.getElementById('wishInput').focus(); }, { signal: ac.signal });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !form.busy) closeWish(); }, { signal: ac.signal });
+      row.appendChild(wishButton);
       document.body.appendChild(row);
     },
     { signal: ac.signal }

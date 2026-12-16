@@ -169,6 +169,7 @@ export function ribbonGeometry(points, widthDirs, width, { widthFn = null, uvSca
 
 /** Split an element's text into animatable spans (chars, grouped by word). */
 export function splitText(el, mode = 'chars') {
+  el.dataset.cwSplit = 'true';
   const text = el.textContent;
   el.textContent = '';
   el.setAttribute('aria-label', text);

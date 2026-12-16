@@ -1,3 +1,4 @@
+import { bindText } from '../i18n/index.js';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -141,7 +142,7 @@ const letter = {
           .forEach((para) => {
             const pEl = document.createElement('p');
             pEl.className = 'card__text letter-text';
-            pEl.textContent = para;
+            bindText(pEl, para);
             holder.appendChild(pEl);
             chars.push(...splitText(pEl));
           });

@@ -1,3 +1,4 @@
+import { connectWishForm } from './wishForm.js';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { glowSprite } from '../utils/helpers.js';
@@ -8,7 +9,8 @@ const MAX_STARS = 40;
 /**
  * MAKE A WISH — the typed wish dissolves into golden particles, gathers into
  * a single glowing light, and rises into the night sky where it stays as a
- * new star (remembered on this device for the next visit).
+ * new star (remembered on this device for the next visit). The submitted text
+ * is saved centrally before this animation starts.
  */
 export function createWishes(app) {
   const { ui, audio, rig, scene, bursts, camera } = app;
@@ -50,6 +52,10 @@ export function createWishes(app) {
     let saved = [];
     try {
       saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (!Array.isArray(saved)) saved = [];
+      // Retain only star positions; old wish text is not uploaded or needed locally.
+      saved = saved.filter(w => w && Array.isArray(w.d) && w.d.length === 3 && w.d.every(Number.isFinite)).map(({ d, at }) => ({ d, at }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved.slice(-MAX_STARS)));
     } catch {
       saved = [];
     }
@@ -57,10 +63,10 @@ export function createWishes(app) {
       if (Array.isArray(w.d) && w.d.length === 3) addSkyStar(new THREE.Vector3(...w.d).normalize());
     }
   }
-  function saveWish(text, dir) {
+  function saveStar(dir) {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      saved.push({ t: text.slice(0, 80), d: dir.toArray().map((n) => +n.toFixed(4)), at: Date.now() });
+      saved.push({ d: dir.toArray().map((n) => +n.toFixed(4)), at: Date.now() });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(saved.slice(-MAX_STARS)));
     } catch {
       /* ignore */
@@ -75,7 +81,7 @@ export function createWishes(app) {
     ui.setDockAway(true);
     el.panel.hidden = false;
     el.panel.classList.remove('is-sending');
-    el.input.value = '';
+    formController.reset();
     el.submit.disabled = false;
     gsap.fromTo(el.panel, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power2.out' });
     gsap.fromTo(el.panel.children, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1, stagger: 0.08, ease: 'power3.out' });
@@ -233,7 +239,7 @@ export function createWishes(app) {
     scene.remove(light);
     light.material.dispose();
     addSkyStar(dir, { animate: true });
-    saveWish(text, dir);
+    saveStar(dir);
     audio.play('bell');
     ui.toast('Your wish now shines in the Christmas sky', 4800);
     await new Promise((r) => setTimeout(r, 900));
@@ -247,22 +253,22 @@ export function createWishes(app) {
   }
 
   const ac = new AbortController();
-  el.form.addEventListener(
-    'submit',
-    (e) => {
-      e.preventDefault();
-      const text = el.input.value.trim();
-      if (!text) {
-        el.input.focus();
-        gsap.fromTo(el.form, { x: -6 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
-        return;
-      }
-      send(text);
+  const formController = connectWishForm({
+    signal: ac.signal,
+    onSaved: send,
+    onCancel: hide,
+    onAnimationError() {
+      sending = open = false;
+      el.panel.hidden = true;
+      el.panel.classList.remove('is-sending');
+      gsap.set([el.form, el.cancel, '.wish__title', '.wish__sub', el.star, el.panel], { clearProps: 'opacity,scale' });
+      rig.setLimits('tree');
+      app.setMode('explore');
+      ui.setDockAway(false);
+      ui.toast('Your wish was saved, but the star animation could not finish.');
     },
-    { signal: ac.signal }
-  );
-  el.cancel.addEventListener('click', () => !sending && hide(), { signal: ac.signal });
-  window.addEventListener('keydown', (e) => e.key === 'Escape' && open && !sending && hide(), { signal: ac.signal });
+  });
+  window.addEventListener('keydown', (e) => e.key === 'Escape' && open && !sending && !formController.busy && hide(), { signal: ac.signal });
 
   function update(t) {
     for (const s of stars) {
